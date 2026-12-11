@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { idSchema } from '@/shared/api';
+
 export interface CreateOrderBody {
   product_id: string | number;
   size: string;
@@ -14,7 +16,7 @@ export interface CreateOrderBody {
 }
 
 export const orderResponseSchema = z.object({
-  order_id: z.number(),
+  order_id: idSchema,
   order_number: z.string(),
   total: z.number(),
   currency: z.string(),

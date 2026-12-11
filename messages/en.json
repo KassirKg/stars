@@ -83,5 +83,20 @@
     "markMono": "Monochrome — on the brand ground",
     "markInvert": "Inverted — on a dark ground",
     "markLightType": "Light lettering — on a dark ground"
+  },
+  "payment": {
+    "metaTitle": "Order payment",
+    "title": "Order payment",
+    "orderNumber": "Order number",
+    "scanToPay": "Scan the QR code in your bank app to pay",
+    "qrAlt": "Payment QR code",
+    "processingNote": "Once the payment is recorded, your order will be processed and shipped.",
+    "iPaid": "I've paid",
+    "paidTitle": "Payment successful",
+    "paidText": "Thank you! Your order has been paid.",
+    "loading": "Loading payment details…",
+    "error": "Failed to load payment details",
+    "noQr": "The QR code is not available yet. Please refresh in a moment.",
+    "toHome": "Go to home"
   }
 }

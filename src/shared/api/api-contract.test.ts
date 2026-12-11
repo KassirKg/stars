@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
 import { artistCategoriesSchema } from '@/entities/artistCategory/api/schemas';
+import { isOrderPaid } from '@/entities/order';
+import { orderStatusSchema } from '@/entities/order/api/schemas';
 import { productDetailSchema, productListSchema } from '@/entities/product/api/schemas';
 import { artistDetailSchema, artistListSchema } from '@/entities/starHuman/api/schemas';
+import { orderResponseSchema } from '@/features/sendDataUserForPay/api/schemas';
 
 const CATEGORIES = {
   payload: [
@@ -126,6 +129,49 @@ describe('схемы принимают реальные ответы API', () =
 
   it('product/{slug}: colors приходит null — тоже пустой массив', () => {
     expect(productDetailSchema.parse({ ...PRODUCT_DETAIL, colors: null }).colors).toEqual([]);
+  });
+
+  it('order: ответ создания заказа — order_id приходит UUID-строкой', () => {
+    const parsed = orderResponseSchema.parse({
+      order_id: '67990665-ea08-46e9-b247-e29dbf3bb9c5',
+      order_number: '17969782788745',
+      total: 100,
+      currency: 'KGS',
+      payment_url: 'https://stars.kassir.kg/pay/17969782788745',
+    });
+    expect(parsed.order_id).toBe('67990665-ea08-46e9-b247-e29dbf3bb9c5');
+    expect(parsed.order_number).toBe('17969782788745');
+  });
+
+  it('order/{number}: статус заказа с QR-оплатой Optima', () => {
+    const parsed = orderStatusSchema.parse({
+      order_number: '17969782788745',
+      status: 'not paid',
+      currency: 'KGS',
+      payment: {
+        provider: 'optima',
+        transactionId: '8fd0a35bf1844da8b6007cc9d13b1781',
+        status: 'pending',
+        qr: 'iVBORw0KGgoAAAANSUhEUg',
+      },
+    });
+    expect(parsed.payment?.provider).toBe('optima');
+    expect(parsed.payment?.qr).toBe('iVBORw0KGgoAAAANSUhEUg');
+    expect(isOrderPaid(parsed)).toBe(false);
+  });
+
+  it('isOrderPaid: оплаченный заказ распознаётся по статусу', () => {
+    expect(isOrderPaid({ order_number: '1', status: 'paid', currency: 'KGS', payment: null })).toBe(
+      true,
+    );
+    expect(
+      isOrderPaid({
+        order_number: '1',
+        status: 'not paid',
+        currency: 'KGS',
+        payment: { provider: 'optima', status: 'success' },
+      }),
+    ).toBe(true);
   });
 
   it('абсолютный URL картинки не трогаем', () => {
